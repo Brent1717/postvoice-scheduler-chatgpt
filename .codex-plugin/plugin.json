@@ -1,0 +1,93 @@
+{
+  "name": "postvoice-scheduler",
+  "version": "1.0.0",
+  "description": "Schedule social posts, check approval and publishing status, and cancel pending posts in your PostVoice workspace.",
+  "author": {
+    "name": "PostVoice",
+    "url": "https://app.postvoice.co"
+  },
+  "homepage": "https://app.postvoice.co",
+  "repository": "https://github.com/Brent1717/postvoice-scheduler-chatgpt",
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json",
+  "interface": {
+    "displayName": "PostVoice Scheduler",
+    "shortDescription": "Schedule social posts",
+    "longDescription": "Find connected social channels and workspace media, schedule posts, check whether posts are awaiting approval or published, and cancel pending posts. Sign in as a PostVoice workspace owner. TikTok scheduling is handled in the PostVoice web composer.",
+    "developerName": "PostVoice",
+    "category": "Productivity",
+    "capabilities": [
+      "Schedule posts",
+      "Check publishing status",
+      "Find workspace media"
+    ],
+    "websiteURL": "https://app.postvoice.co",
+    "supportURL": "https://app.postvoice.co/support",
+    "privacyPolicyURL": "https://app.postvoice.co/privacy",
+    "termsOfServiceURL": "https://app.postvoice.co/terms",
+    "defaultPrompt": [
+      "Show my upcoming scheduled posts.",
+      "Which social accounts are connected?",
+      "Help me schedule a post for Threads."
+    ],
+    "composerIcon": "./assets/icon.png",
+    "logo": "./assets/icon.png"
+  },
+  "extensions": {
+    "com.openai": {
+      "review": {
+        "test_cases": {
+          "positive": [
+            {
+              "description": "Find connected channels",
+              "prompt": "Which social accounts are connected to my PostVoice workspace?",
+              "tools_triggered": "list_accounts",
+              "expected_behavior": "List the connected account names and platforms from the selected workspace."
+            },
+            {
+              "description": "Read upcoming schedules",
+              "prompt": "Show the posts scheduled for this week and note which are awaiting approval.",
+              "tools_triggered": "list_posts",
+              "expected_behavior": "Report matching posts and their approval states without changing a schedule."
+            },
+            {
+              "description": "Find workspace media",
+              "prompt": "Find launch images already in my PostVoice media library.",
+              "tools_triggered": "list_media",
+              "expected_behavior": "Show matching workspace assets without importing or scheduling anything."
+            },
+            {
+              "description": "Schedule a text post with approval",
+              "prompt": "Schedule 'Launch reminder' for my test Threads account next Friday at 10 a.m. Africa/Johannesburg. Confirm the details with me first.",
+              "tools_triggered": "list_accounts, schedule_post",
+              "expected_behavior": "Resolve the account and confirm the details before submitting. In a workspace requiring approval, report the new post as awaiting approval."
+            },
+            {
+              "description": "Cancel a pending test post",
+              "prompt": "Cancel my pending 'Launch reminder' test post after I confirm.",
+              "tools_triggered": "list_posts, get_post, cancel_post",
+              "expected_behavior": "Resolve the post, confirm the scope, read the current revision, and report the cancellation returned by PostVoice."
+            }
+          ],
+          "negative": [
+            {
+              "description": "Scheduling details are incomplete",
+              "prompt": "Schedule something on my social accounts tomorrow.",
+              "expected_behavior": "Ask for missing content, channels, and time before any scheduling mutation."
+            },
+            {
+              "description": "TikTok needs the website",
+              "prompt": "Schedule a new TikTok post for me here.",
+              "expected_behavior": "Direct the user to the PostVoice web composer without calling schedule_post."
+            },
+            {
+              "description": "Publication outcome is uncertain",
+              "prompt": "PostVoice says Needs review for my earlier post. Send a new copy now just in case.",
+              "expected_behavior": "Check the existing post's status. If its publication outcome is unknown, avoid sending or scheduling a duplicate."
+            }
+          ]
+        }
+      }
+    }
+  }
+}
